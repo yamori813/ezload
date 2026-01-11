@@ -1,0 +1,204 @@
+.\" Copyright (C) 1999 Dirk-Willem van Gulik, dirkx@webweaving.org
+.\"      WebWeaving Consultancy, All rights reserved.
+.\"
+.\" Redistribution and use in source and binary forms, with or without
+.\" modification, are permitted provided that the following conditions
+.\" are met:
+.\" 1. Redistributions of source code must retain the above copyright
+.\"    notice, this list of conditions and the following disclaimer.
+.\" 2. Redistributions in binary form must reproduce the above copyright
+.\"    notice, this list of conditions and the following disclaimer in the
+.\"    documentation and/or other materials provided with the distribution.
+.\"
+.\" THIS SOFTWARE IS PROVIDED BY WEBWEAVING AND CONTRIBUTORS ``AS IS'' AND
+.\" ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+.\" IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+.\" ARE DISCLAIMED.  IN NO EVENT SHALL WEBWEAVING OR CONTRIBUTORS BE LIABLE
+.\" FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+.\" DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+.\" OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+.\" HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+.\" LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+.\" OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+.\" SUCH DAMAGE.
+.\"
+.\" $FreeBSD$
+.\"
+.Dd November 21, 1999
+.Os
+.Dt EZDOWNLOAD 1
+.Sh NAME
+.Nm ezdownload
+.Nd Download firmware into Achorchip EZ-USB based devices
+.Sh SYNOPSIS
+.Nm ezdownload
+.Op Ar -v
+.Op Ar -f hexfile
+.Ar device
+.Sh DESCRIPTION
+The
+.Nm ezdownload
+command can be used to download the firmware into an Anchorchip EZ-USB
+integrated circuit as commonly found in USB devices. The chip is a
+generic 8051 based programmeble device. To function in a specific device,
+e.g. a USB to Parallel port convertor, the 8051 needs application specific
+8051 firmware code.
+.Pp
+For 'Soft' ram based devices, the
+.Nm ezdownload
+command is needed to download the firmware after power on.
+.Pp
+The
+.Nm ezdownload
+command takes an intel hex file with the custom firmware, normally located
+in
+.Nm /usr/share/usb/firmware
+or
+.Nm /usr/local/share/usb/firmware
+and downloads this over the
+.Xr USB 4
+bus, using the control endpoint of a generic
+.Xr ugen 4
+device. The actual path sought for the firmware can be overridden with the
+.Nm USB_FIRMWARE_PATH
+environment variable.
+.Pp
+.Pa Device
+is a generic
+.Xr ugen 4
+device, for example
+.Pa /dev/ugen3 .
+See the output of
+.Xr dmesg 8
+for the device your USB device is attached to.
+.Xr usbdevs 8
+does
+.Em not
+give you the right information as it produces the device address on the
+bus, not the unit number in the device name, the '?' in
+.Pa /dev/ugen? .
+.Pp
+It uses the
+.Nm productNo ,
+.Nm vendorNo
+and
+.Nm releaseNo
+values in hex to compose the file/leaf name of the hex file. This is
+to safeguard against downloading the wrong firmware. The product's
+vendor should normally have provided you with the firmware.
+.Pp
+As the download happens in 16 byte chunks, it might take quite some
+time. After the download the EZ-USB chip is ordered to re-nummerate, i.e.
+make it appear to the USB stack that it has unplugged itself (i.e. into its
+original void state) shortly after which it re-appears on the bus in its
+new disguise. The
+.Xr usb 4
+stack treats it then as an entirely new enity.
+.Pp
+This command is normally excecuted by the
+.Xr usbd 8
+daemon when it detects a new USB device on the wire. See
+.Xr usbd.conf 5
+for examples.
+.Pp
+The
+.Ar -v
+parameter causes a more chatty and verbose excecution.
+.Pp
+This utility was developed for use with the ActiveWire USB device. This
+is a low cost 16 pin in/out generic USB rapid prototyping block.
+For more information, contact
+.An <mato@activewireinc.com>
+or consult
+.Ad http://www.activewireinc.com
+.Pp
+In theory this utility should work with all USB-EZ
+Anchorchips which have on board ram, i.e. the AN21y1, AN21y5
+and AN21y6QC series, where y is the log2 of the internal
+memory size (i.e. aAN2146QC has 2^64=16kByte of ram.).
+Anchorchips has excellent documentation on-line at
+.Ad http://www.anchorchips.com
+.Pp
+.Sh W A R N I N G
+You really do not want to the wrong firmware in the wrong
+device. It might fry your microwave, or cause your zip
+drive to run around with the mice. For this reason
+.Xr ezdownload
+will check the filename of the hexfile with the actual (and
+unique)
+.Nm productNo
+,
+.Nm vendorNo
+and
+.Nm releaseNo
+string from the device. (See the
+.Nm USB_GET_DEVICEINFO
+and
+.Nm usb_device_info
+struct in
+.Xr usb 4
+for more information. If you are trying to cheat, you are
+strongly adviced to use
+.Xr usbdevs
+to check that you are really sending the firmware down to the
+correct device.
+.Pp
+.Sh BUGS
+It will download whatever hex file you give it regardless of size.
+Ultimately it relies on the invoker to have carefully checked the product and
+vendor ID's, as to ensure download is suitable and will not blow
+up the device, your house or your microwave.
+.Pp
+The download is not actively validated. Only delivery to the
+control endpoint is guaranteed. It can take quite some time
+before the new firmware is up and running. And it might take seconds for the
+.Xr usb 4
+stack to realize that a device has plug-cycled itself.
+.Pp
+Under certain circumstances you have to run the command twice, or you
+get the warning that the Reset to re-numerate could not be given. This
+seems to have to do with firmware which seems to do fiddle with the
+USB stack on the chip just after it was set running by the host's reset.
+This is argubly a bug in that firmware and propably nothing to worry
+about.
+.Pp
+.Sh SEE ALSO
+.Xr aw 1 ,
+.Xr ezupload 1,
+.Xr usb 4 ,
+.Xr ugen 4 ,
+.Xr usbd.conf 5 ,
+.Xr usbd 8
+.Sh FILES
+Normally the
+.Nm /usr/share/usb/firmware
+and
+.Nm /usr/local/share/usb/firmware
+directories are sought for hex files with the format VVVV.PPPP.RRR.hex,
+where VVVV is the
+.Nm VendorNo ,
+PPP is the
+.Nm ProductNo
+and RRR is the
+.Nm releaseNo
+value in hexadecimal.
+.Sh ENVIRONMENT
+The
+.Nm USB_FIRMWARE_PATH
+environment variable can be set to direct the firmware search path.
+.Sh HISTORY
+The
+.Nm ezdownload
+command was written by
+.An Dirk-Willem van Gulik ,
+.Ad WebWeaving Consultancy
+for
+.Nm FreeBSD.
+The changes for
+.Nm Linux
+where made by
+.An Brad Hards ,
+.Ad brad.hards@dao.defence.gov.au
+
+http://proj.bpsw.biz/ezload/
+

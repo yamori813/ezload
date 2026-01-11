@@ -1,0 +1,10 @@
+Catalog of firmware
+
+Vid	Vendor ID
+Pid	Product ID
+Rid	Revision ID
+
+Vid  Pid  Rid		   Vendor or descrive descriptor
+0854.0100.0000.hex	ActiveWireUSB, ActiveWire Inc, release 1.00/0.00
+0854.0100.0001.hex	ActiveWireUSB, ActiveWire Inc, release 1.01/0.00
+06cd.010b.8001.hex	KeySpan USA-19Qi USB to RS232 adapter (Linux 2.6.9)

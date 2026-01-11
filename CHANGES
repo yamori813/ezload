@@ -1,0 +1,25 @@
+0.4: 12/24/2004
+   - Moved CHANGES file to the root directory
+   - Default search path fixed.  Change from:
+     /usr/share/usb/firmware:/usr/share/local/usb/firmware
+       to:
+     /usr/share/usb/firmware:/usr/local/share/usb/firmware
+   - Now compatible with FreeBSD 4.6.0+ without patch 
+   - ezdownload now supports hex files who have single lines containing
+     more than 16 bytes of data.
+   - Added README
+   - Added firmware for KeySpan USA-19Qi.  Firmware for other KeySpan
+     devices is available, but not included since I cannot test it!
+
+0.3 - 0.3.1
+   - I think I made a mess of version numbers
+
+0.2 - 0.3:
+   - Clean up of manpages
+   - Clean up of code
+   - Changed name of firmware from VVVV.PPPP.R_RR.hex to VVVV.PPPP.RRRR.hex
+
+0.1 - 0.2:
+	- Included support for Linux
+	(Brad.Hards@dao.defence.gov.au)
+

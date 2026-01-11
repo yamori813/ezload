@@ -1,0 +1,77 @@
+.\" Copyright (C) 1999 Dirk-Willem van Gulik, dirkx@webweaving.org
+.\"      WebWeaving Consultancy, All rights reserved.
+.\"
+.\" Redistribution and use in source and binary forms, with or without
+.\" modification, are permitted provided that the following conditions
+.\" are met:
+.\" 1. Redistributions of source code must retain the above copyright
+.\"    notice, this list of conditions and the following disclaimer.
+.\" 2. Redistributions in binary form must reproduce the above copyright
+.\"    notice, this list of conditions and the following disclaimer in the
+.\"    documentation and/or other materials provided with the distribution.
+.\"
+.\" THIS SOFTWARE IS PROVIDED BY WEBWEAVING AND CONTRIBUTORS ``AS IS'' AND
+.\" ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+.\" IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+.\" ARE DISCLAIMED.  IN NO EVENT SHALL WEBWEAVING OR CONTRIBUTORS BE LIABLE
+.\" FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+.\" DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+.\" OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+.\" HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+.\" LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+.\" OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+.\" SUCH DAMAGE.
+.\"
+.\" $FreeBSD$
+.\"
+.Dd November 21, 1999
+.Os
+.Dt AW 1
+.Sh NAME
+.Nm aw
+.Nd Toggle some bits on the ActiveWire board.
+.Sh SYNOPSIS
+.Nm aw
+.Ar device
+.Sh DESCRIPTION
+The
+.Nm aw
+is really just a quick example/test thingy. It illustrates
+how to get at the 'endpoint's and do mundane things like
+checking the device identity before playing with it.
+.Pp
+It is intended to be used with the ActiveWire USB device. This is a low
+cost 16 pin in/out generic USB rapid prototyping block.  For more
+information, see
+.Ad http://www.activewireinc.com .
+.Pp
+.Pa Device
+is a generic
+.Xr ugen 4
+device, for example
+.Pa /dev/ugen3 .
+See the output of
+.Xr dmesg 8
+for the device your USB device is attached to.
+.Xr usbdevs 8
+does
+.Em not
+give you the right information as it produces the device address on the
+bus, not the unit number in the device name, the '?' in
+.Pa /dev/ugen? .
+.Sh SEE ALSO
+.Xr ezdownload 1 ,
+.Xr ezupload 1 ,
+.Xr usb 4 ,
+.Xr ugen 4 ,
+.Xr usbd.conf 5 ,
+.Xr usbd 8
+.Sh HISTORY
+The
+.Nm aw
+command was written by
+.An Dirk-Willem van Gulik,
+.Ad WebWeaving Consultancy .
+
+http://proj.bpsw.biz/ezload/
+
